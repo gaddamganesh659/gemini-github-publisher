@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gemini → GitHub Pages Publisher</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.14), transparent 38%),
+        radial-gradient(circle at 86% 12%, rgba(168, 85, 247, 0.15), transparent 40%),
+        radial-gradient(circle at 50% 95%, rgba(16, 185, 129, 0.10), transparent 45%),
+        #070b14;
+      color: #e5e7eb;
+      min-height: 100vh;
+    }
+    .glass {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    .glass-strong {
+      background: rgba(15, 23, 42, 0.90);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+    }
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    textarea::-webkit-scrollbar, pre::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    textarea::-webkit-scrollbar-thumb, pre::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.28);
+      border-radius: 999px;
+    }
+    .tab-active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(168, 85, 247, 0.22));
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-500/30 selection:text-sky-100">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-7">
+    <!-- Top Header -->
+    <header class="glass rounded-2xl px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3 mb-5">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 via-indigo-500 to-purple-500 flex items-center justify-center shrink-0 shadow-lg shadow-indigo-500/25">
+          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-semibold text-white truncate">Gemini → GitHub Publisher</h1>
+          <p class="text-xs text-slate-400 truncate">Generate with Gemini API · One-click deploy to GitHub Pages</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="openGuideBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-medium text-slate-200 border border-slate-700/80 hover:bg-slate-800/80 transition cursor-pointer">
+          Setup Guide
+        </button>
+        <button id="toggleSettingsBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-medium text-sky-200 bg-sky-500/15 border border-sky-400/30 hover:bg-sky-500/25 transition cursor-pointer flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          API Keys
+        </button>
+        <button id="headerPublishBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 shadow-lg shadow-emerald-500/20 transition cursor-pointer flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+          Publish
+        </button>
+      </div>
+    </header>
+
+    <!-- Status Strip -->
+    <div id="liveResultBanner" class="hidden glass rounded-2xl px-4 sm:px-5 py-3.5 mb-5 border-emerald-400/40 bg-emerald-950/35">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="min-w-0">
+          <p class="text-xs font-semibold text-emerald-300 uppercase tracking-wider">Published to GitHub</p>
+          <a id="liveUrlLink" href="#" target="_blank" rel="noopener noreferrer" class="text-sm font-medium text-white underline decoration-emerald-400/70 underline-offset-4 break-all hover:text-emerald-200 transition"></a>
+          <p class="text-xs text-slate-300 mt-0.5">GitHub Pages typically takes 30–60 seconds to rebuild after each commit.</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="copyLiveUrlBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/20 text-emerald-100 border border-emerald-400/35 hover:bg-emerald-500/30 cursor-pointer">Copy URL</button>
+          <a id="repoFileLink" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800/80 text-slate-200 border border-slate-700 hover:bg-slate-700/80">View Commit</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Collapsible API Keys & Repo Settings Panel -->
+    <section id="settingsPanel" class="glass rounded-2xl p-4 sm:p-5 mb-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-sm font-semibold text-white">Your 2 API Keys &amp; Target Repo</h2>
+          <p class="text-xs text-slate-400">Keys stay strictly inside your browser's local storage. They are never sent anywhere except Google Gemini &amp; GitHub.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <label class="inline-flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer select-none">
+            <input id="rememberKeysCheckbox" type="checkbox" checked class="rounded border-slate-600 bg-slate-900 text-sky-500 focus:ring-sky-500" />
+            Save locally
+          </label>
+          <button id="clearKeysBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs text-rose-300 border border-rose-500/30 hover:bg-rose-500/15 transition cursor-pointer">Clear</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Gemini Key Card -->
+        <div class="rounded-xl border border-slate-700/70 bg-slate-900/55 p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-sky-300">1. Gemini API Key</span>
+            <span id="geminiKeyBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">Not set</span>
+          </div>
+          <div class="relative">
+            <input id="geminiKeyInput" type="password" placeholder="AIza..." autocomplete="off" class="w-full rounded-lg bg-slate-950/90 border border-slate-700 px-3 py-2 pr-14 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 mono" />
+            <button type="button" data-toggle-pw="geminiKeyInput" class="absolute right-2 top-1/2 -translate-y-1/2 text-[11px] text-slate-400 hover:text-white px-1.5 py-0.5 cursor-pointer">Show</button>
+          </div>
+          <div>
+            <label for="geminiModelInput" class="block text-[11px] text-slate-400 mb-1">Gemini Model ID</label>
+            <input id="geminiModelInput" type="text" value="gemini-2.5-flash" class="w-full rounded-lg bg-slate-950/90 border border-slate-700 px-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-sky-400 mono" />
+          </div>
+        </div>
+
+        <!-- GitHub Key Card -->
+        <div class="rounded-xl border border-slate-700/70 bg-slate-900/55 p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-emerald-300">2. GitHub Token &amp; Repo</span>
+            <span id="githubKeyBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">Not set</span>
+          </div>
+          <div class="relative">
+            <input id="githubTokenInput" type="password" placeholder="github_pat_... or ghp_..." autocomplete="off" class="w-full rounded-lg bg-slate-950/90 border border-slate-700 px-3 py-2 pr-14 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400 mono" />
+            <button type="button" data-toggle-pw="githubTokenInput" class="absolute right-2 top-1/2 -translate-y-1/2 text-[11px] text-slate-400 hover:text-white px-1.5 py-0.5 cursor-pointer">Show</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="ghOwnerInput" class="block text-[11px] text-slate-400 mb-1">GitHub Username</label>
+              <input id="ghOwnerInput" type="text" placeholder="your-username" class="w-full rounded-lg bg-slate-950/90 border border-slate-700 px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400 mono" />
+            </div>
+            <div>
+              <label for="ghRepoInput" class="block text-[11px] text-slate-400 mb-1">Repository Name</label>
+              <input id="ghRepoInput" type="text" placeholder="my-games" class="w-full rounded-lg bg-slate-950/90 border border-slate-700 px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400 mono" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="ghBranchInput" class="block text-[11px] text-slate-400 mb-1">Branch</label>
+              <input id="ghBranchInput" type="text" value="main" class="w-full rounded-lg bg-slate-950/90 border border-slate-700 px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-400 mono" />
+            </div>
+            <div>
+              <label for="ghPathInput" class="block text-[11px] text-slate-400 mb-1">File Path</label>
+              <input id="ghPathInput" type="text" value="index.html" class="w-full rounded-lg bg-slate-950/90 border border-slate-700 px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-400 mono" />
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-0.5">
+            <button id="testGithubBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/15 text-emerald-200 border border-emerald-400/30 hover:bg-emerald-500/25 transition cursor-pointer">
+              Test Connection
+            </button>
+            <span id="testGithubStatus" class="text-[11px] text-slate-400 truncate"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Workspace Tabs -->
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <div class="inline-flex p-1 rounded-xl glass gap-1" role="tablist">
+        <button type="button" data-tab="generate" class="tab-btn tab-active px-3.5 py-1.5 rounded-lg text-xs font-medium border border-transparent transition cursor-pointer">Prompt &amp; Generate</button>
+        <button type="button" data-tab="code" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 border border-transparent hover:text-white transition cursor-pointer">Code Editor</button>
+        <button type="button" data-tab="preview" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 border border-transparent hover:text-white transition cursor-pointer">Live Preview</button>
+      </div>
+
+      <div class="flex items-center gap-2 text-xs text-slate-400">
+        <span id="targetUrlPreview" class="mono text-[11px] text-slate-300 bg-slate-900/75 px-2.5 py-1 rounded-lg border border-slate-700/70">Set username/repo for URL preview</span>
+      </div>
+    </div>
+
+    <!-- Tab: Generate -->
+    <section id="tab-generate" class="tab-panel glass rounded-2xl p-4 sm:p-6">
+      <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <label for="promptInput" class="text-sm font-semibold text-white">What do you want to build?</label>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-preset="game" class="px-2.5 py-1 rounded-full text-[11px] bg-slate-800/90 text-slate-200 border border-slate-700 hover:border-sky-400/50 cursor-pointer">Neon Space Shooter</button>
+          <button type="button" data-preset="portfolio" class="px-2.5 py-1 rounded-full text-[11px] bg-slate-800/90 text-slate-200 border border-slate-700 hover:border-sky-400/50 cursor-pointer">Developer Portfolio</button>
+          <button type="button" data-preset="timer" class="px-2.5 py-1 rounded-full text-[11px] bg-slate-800/90 text-slate-200 border border-slate-700 hover:border-sky-400/50 cursor-pointer">Focus Pomodoro App</button>
+        </div>
+      </div>
+
+      <textarea id="promptInput" rows="5" placeholder="Example: Build a fast-paced mobile-friendly 2D space dodge game with neon graphics, touch controls, score counter, and sound effects." class="w-full rounded-xl bg-slate-950/90 border border-slate-700 p-3.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 resize-y"></textarea>
+
+      <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 flex-1 min-w-[200px]">
+          <input id="commitMsgInput" type="text" value="Publish from Gemini → GitHub Publisher" placeholder="Commit message" class="w-full max-w-sm rounded-xl bg-slate-950/90 border border-slate-700 px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-emerald-400" />
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="generateOnlyBtn" type="button" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-400 hover:to-indigo-400 shadow-lg shadow-sky-500/20 transition cursor-pointer flex items-center gap-2">
+            <span id="genSpinner" class="hidden w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+            Generate Code
+          </button>
+          <button id="generateAndPublishBtn" type="button" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-purple-500 to-emerald-500 hover:from-purple-400 hover:to-emerald-400 shadow-lg shadow-purple-500/20 transition cursor-pointer flex items-center gap-2">
+            <span id="genPubSpinner" class="hidden w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+            Generate &amp; Publish
+          </button>
+        </div>
+      </div>
+
+      <p id="statusText" class="mt-3 text-xs text-slate-400 min-h-[1rem]"></p>
+    </section>
+
+    <!-- Tab: Code Editor -->
+    <section id="tab-code" class="tab-panel hidden glass rounded-2xl p-4 sm:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-sm font-semibold text-white">HTML Source</span>
+          <span id="codeStats" class="text-[11px] text-slate-400 mono">0 lines · 0 KB</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 cursor-pointer">
+            Upload .html
+            <input id="uploadHtmlInput" type="file" accept=".html,.htm,.txt" class="hidden" />
+          </label>
+          <button id="copyCodeBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 cursor-pointer">Copy</button>
+          <button id="downloadHtmlBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 cursor-pointer">Download</button>
+        </div>
+      </div>
+      <textarea id="codeEditor" rows="18" spellcheck="false" class="w-full rounded-xl bg-slate-950 border border-slate-700 p-3.5 text-xs text-sky-100 mono focus:outline-none focus:border-sky-400 resize-y leading-relaxed"></textarea>
+    </section>
+
+    <!-- Tab: Live Preview -->
+    <section id="tab-preview" class="tab-panel hidden glass rounded-2xl p-3 sm:p-4">
+      <div class="flex items-center justify-between gap-2 mb-3 px-1">
+        <span class="text-xs font-semibold text-slate-200">Sandboxed Live Preview</span>
+        <button id="refreshPreviewBtn" type="button" class="px-3 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 cursor-pointer">Reload Preview</button>
+      </div>
+      <div class="rounded-xl overflow-hidden border border-slate-700 bg-white">
+        <iframe id="previewFrame" title="Live HTML Preview" sandbox="allow-scripts allow-forms allow-modals" class="w-full h-[520px] bg-white"></iframe>
+      </div>
+    </section>
+
+    <!-- Publish History -->
+    <section class="glass rounded-2xl p-4 sm:p-5 mt-5">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <h2 class="text-sm font-semibold text-white">Recent Publishes</h2>
+        <button id="clearHistoryBtn" type="button" class="text-[11px] text-slate-400 hover:text-slate-200 cursor-pointer">Clear list</button>
+      </div>
+      <div id="historyContainer" class="space-y-2 text-xs text-slate-400">
+        No publishes yet. Generate a page or edit the code, then click <span class="text-emerald-300 font-medium">Publish</span>.
+      </div>
+    </section>
+  </div>
+
+  <!-- Setup Guide Modal -->
+  <div id="guideModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <div class="glass-strong rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-700 max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-semibold text-white">How to Get Your 2 Keys</h3>
+        <button id="closeGuideBtn" type="button" class="text-slate-400 hover:text-white text-lg leading-none px-2 cursor-pointer">&times;</button>
+      </div>
+      <div class="space-y-4 text-xs text-slate-300 leading-relaxed">
+        <div class="rounded-xl bg-slate-900/70 border border-slate-700/70 p-3.5">
+          <p class="font-semibold text-sky-300 mb-1">1. Gemini API Key</p>
+          <p>Go to <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="underline text-sky-300">aistudio.google.com/apikey</a>, sign in with Google, click <strong>Create API key</strong>, and paste it into field #1.</p>
+        </div>
+        <div class="rounded-xl bg-slate-900/70 border border-slate-700/70 p-3.5">
+          <p class="font-semibold text-emerald-300 mb-1">2. GitHub Fine-Grained Token</p>
+          <ol class="list-decimal list-inside space-y-1 text-slate-300">
+            <li>Open GitHub → <strong>Settings → Developer settings → Personal access tokens → Fine-grained tokens</strong>.</li>
+            <li>Click <strong>Generate new token</strong> and select the repository you want to publish to.</li>
+            <li>Under <strong>Repository permissions</strong>, set <strong>Contents</strong> to <strong>Read and write</strong>.</li>
+            <li>Generate and paste the token into field #2 (never share it in public chats).</li>
+          </ol>
+        </div>
+        <div class="rounded-xl bg-slate-900/70 border border-slate-700/70 p-3.5">
+          <p class="font-semibold text-purple-300 mb-1">3. Turn on GitHub Pages once</p>
+          <p>In your GitHub repo, go to <strong>Settings → Pages</strong>, set Source to <strong>Deploy from a branch</strong>, pick <strong>main</strong> / <strong>/ (root)</strong>, and save. After that, every publish here automatically updates your live link.</p>
+        </div>
+      </div>
+      <div class="mt-5 flex justify-end">
+        <button id="guideDoneBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-sky-500 text-white hover:bg-sky-400 cursor-pointer">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl text-xs font-medium shadow-2xl border transition"></div>
+
+  <script>
+    const STORAGE_KEY = 'gemini_gh_publisher_config_v1';
+    const HISTORY_KEY = 'gemini_gh_publisher_history_v1';
+
+    const STARTER_HTML = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Published with Gemini → GitHub</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #1e293b, #020617);
+      color: #f8fafc;
+      padding: 24px;
+      text-align: center;
+    }
+    .card {
+      max-width: 440px;
+      padding: 32px;
+      border-radius: 20px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    h1 { font-size: 1.7rem; margin-bottom: 10px; }
+    p { color: #94a3b8; line-height: 1.5; font-size: 0.95rem; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>It's Live!</h1>
+    <p>This starter page was published with Gemini → GitHub Publisher. Replace it with any game or web app you generate.</p>
+  </div>
+</body>
+</html>`;
+
+    const PRESETS = {
+      game: 'Build a complete single-file HTML5 Canvas game called "Neon Meteor Dodge". Include a glowing ship controlled by arrow keys, A/D, mouse drag, and on-screen touch buttons for mobile, falling meteors that speed up over time, a high score tracker saved in localStorage, synthesized Web Audio API sound effects with a mute toggle, and a clean Game Over + Restart overlay.',
+      portfolio: 'Build a sleek dark glassmorphism single-page developer portfolio website with a hero section, skills grid, 3 project showcase cards with modal details, and a clean footer. Make it fully responsive for mobile and desktop.',
+      timer: 'Build a stylish Pomodoro focus timer web app with 25-minute Focus, 5-minute Short Break, and 15-minute Long Break modes, animated circular SVG progress ring, session counter, Web Audio chime when finished, and Start/Pause/Reset buttons.'
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    const els = {
+      settingsPanel: $('settingsPanel'),
+      toggleSettingsBtn: $('toggleSettingsBtn'),
+      rememberKeysCheckbox: $('rememberKeysCheckbox'),
+      clearKeysBtn: $('clearKeysBtn'),
+      geminiKeyInput: $('geminiKeyInput'),
+      geminiModelInput: $('geminiModelInput'),
+      geminiKeyBadge: $('geminiKeyBadge'),
+      githubTokenInput: $('githubTokenInput'),
+      githubKeyBadge: $('githubKeyBadge'),
+      ghOwnerInput: $('ghOwnerInput'),
+      ghRepoInput: $('ghRepoInput'),
+      ghBranchInput: $('ghBranchInput'),
+      ghPathInput: $('ghPathInput'),
+      testGithubBtn: $('testGithubBtn'),
+      testGithubStatus: $('testGithubStatus'),
+      targetUrlPreview: $('targetUrlPreview'),
+      promptInput: $('promptInput'),
+      commitMsgInput: $('commitMsgInput'),
+      generateOnlyBtn: $('generateOnlyBtn'),
+      generateAndPublishBtn: $('generateAndPublishBtn'),
+      genSpinner: $('genSpinner'),
+      genPubSpinner: $('genPubSpinner'),
+      headerPublishBtn: $('headerPublishBtn'),
+      statusText: $('statusText'),
+      codeEditor: $('codeEditor'),
+      codeStats: $('codeStats'),
+      uploadHtmlInput: $('uploadHtmlInput'),
+      copyCodeBtn: $('copyCodeBtn'),
+      downloadHtmlBtn: $('downloadHtmlBtn'),
+      previewFrame: $('previewFrame'),
+      refreshPreviewBtn: $('refreshPreviewBtn'),
+      liveResultBanner: $('liveResultBanner'),
+      liveUrlLink: $('liveUrlLink'),
+      repoFileLink: $('repoFileLink'),
+      copyLiveUrlBtn: $('copyLiveUrlBtn'),
+      historyContainer: $('historyContainer'),
+      clearHistoryBtn: $('clearHistoryBtn'),
+      guideModal: $('guideModal'),
+      openGuideBtn: $('openGuideBtn'),
+      closeGuideBtn: $('closeGuideBtn'),
+      guideDoneBtn: $('guideDoneBtn'),
+      toast: $('toast')
+    };
+
+    let toastTimer = null;
+
+    function showToast(msg, type = 'info') {
+      const styles = {
+        info: 'bg-slate-900 text-slate-100 border-slate-700',
+        success: 'bg-emerald-950/95 text-emerald-100 border-emerald-500/50',
+        error: 'bg-rose-950/95 text-rose-100 border-rose-500/50'
+      };
+      els.toast.className = `fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl text-xs font-medium shadow-2xl border max-w-[92vw] text-center ${styles[type] || styles.info}`;
+      els.toast.textContent = msg;
+      els.toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => els.toast.classList.add('hidden'), 3400);
+    }
+
+    function safeGetStorage(key) {
+      try { return localStorage.getItem(key); } catch (e) { return null; }
+    }
+
+    function safeSetStorage(key, val) {
+      try { localStorage.setItem(key, val); } catch (e) {}
+    }
+
+    function safeRemoveStorage(key) {
+      try { localStorage.removeItem(key); } catch (e) {}
+    }
+
+    function computePagesUrl() {
+      const owner = els.ghOwnerInput.value.trim();
+      const repo = els.ghRepoInput.value.trim();
+      let filePath = els.ghPathInput.value.trim().replace(/^\/+/, '');
+      if (!owner || !repo) return '';
+      if (repo.toLowerCase() === `${owner.toLowerCase()}.github.io`) {
+        return filePath && filePath !== 'index.html'
+          ? `https://${owner}.github.io/${filePath}`
+          : `https://${owner}.github.io/`;
+      }
+      return filePath && filePath !== 'index.html'
+        ? `https://${owner}.github.io/${repo}/${filePath}`
+        : `https://${owner}.github.io/${repo}/`;
+    }
+
+    function updateBadgesAndPreview() {
+      const hasGemini = els.geminiKeyInput.value.trim().length > 10;
+      els.geminiKeyBadge.textContent = hasGemini ? 'Key set' : 'Not set';
+      els.geminiKeyBadge.className = hasGemini
+        ? 'text-[11px] px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300'
+        : 'text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400';
+
+      const hasGh = els.githubTokenInput.value.trim().length > 10 && els.ghOwnerInput.value.trim() && els.ghRepoInput.value.trim();
+      els.githubKeyBadge.textContent = hasGh ? 'Ready' : 'Incomplete';
+      els.githubKeyBadge.className = hasGh
+        ? 'text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300'
+        : 'text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400';
+
+      const url = computePagesUrl();
+      els.targetUrlPreview.textContent = url || 'Set username/repo for URL preview';
+    }
+
+    function saveConfig() {
+      updateBadgesAndPreview();
+      if (!els.rememberKeysCheckbox.checked) {
+        safeRemoveStorage(STORAGE_KEY);
+        return;
+      }
+      const cfg = {
+        geminiKey: els.geminiKeyInput.value.trim(),
+        geminiModel: els.geminiModelInput.value.trim() || 'gemini-2.5-flash',
+        githubToken: els.githubTokenInput.value.trim(),
+        ghOwner: els.ghOwnerInput.value.trim(),
+        ghRepo: els.ghRepoInput.value.trim(),
+        ghBranch: els.ghBranchInput.value.trim() || 'main',
+        ghPath: els.ghPathInput.value.trim() || 'index.html'
+      };
+      safeSetStorage(STORAGE_KEY, JSON.stringify(cfg));
+    }
+
+    function loadConfig() {
+      const raw = safeGetStorage(STORAGE_KEY);
+      if (raw) {
+        try {
+          const cfg = JSON.parse(raw);
+          if (cfg.geminiKey) els.geminiKeyInput.value = cfg.geminiKey;
+          if (cfg.geminiModel) els.geminiModelInput.value = cfg.geminiModel;
+          if (cfg.githubToken) els.githubTokenInput.value = cfg.githubToken;
+          if (cfg.ghOwner) els.ghOwnerInput.value = cfg.ghOwner;
+          if (cfg.ghRepo) els.ghRepoInput.value = cfg.ghRepo;
+          if (cfg.ghBranch) els.ghBranchInput.value = cfg.ghBranch;
+          if (cfg.ghPath) els.ghPathInput.value = cfg.ghPath;
+        } catch (e) {}
+      }
+      updateBadgesAndPreview();
+    }
+
+    function updateCodeStats() {
+      const text = els.codeEditor.value || '';
+      const lines = text ? text.split('\n').length : 0;
+      const kb = (new Blob([text]).size / 1024).toFixed(1);
+      els.codeStats.textContent = `${lines} lines · ${kb} KB`;
+    }
+
+    function renderPreview() {
+      els.previewFrame.srcdoc = els.codeEditor.value || '<p style="font-family:sans-serif;padding:16px">No HTML code yet.</p>';
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        const active = btn.dataset.tab === tabName;
+        btn.classList.toggle('tab-active', active);
+        btn.classList.toggle('text-slate-300', !active);
+      });
+      document.querySelectorAll('.tab-panel').forEach((panel) => {
+        panel.classList.toggle('hidden', panel.id !== `tab-${tabName}`);
+      });
+      if (tabName === 'preview') renderPreview();
+    }
+
+    function stripCodeFences(raw) {
+      const trimmed = raw.trim();
+      const match = trimmed.match(/^```(?:html|htm)?\s*\n([\s\S]*?)\n```$/i);
+      if (match) return match[1].trim();
+      const inner = trimmed.match(/```(?:html|htm)?\s*\n([\s\S]*?)```/i);
+      if (inner && trimmed.indexOf('<!DOCTYPE') === -1 && trimmed.indexOf('<html') === -1) {
+        return inner[1].trim();
+      }
+      return trimmed.replace(/^```(?:html|htm)?\s*/i, '').replace(/\s*```$/, '').trim();
+    }
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let binary = '';
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+      }
+      return btoa(binary);
+    }
+
+    function copyText(text, label = 'Copied!') {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(label, 'success')).catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+
+    function fallbackCopy(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(label, 'success');
+      } catch (e) {
+        showToast('Could not copy automatically.', 'error');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function loadHistory() {
+      const raw = safeGetStorage(HISTORY_KEY);
+      if (!raw) return [];
+      try {
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) { return []; }
+    }
+
+    function renderHistory() {
+      const items = loadHistory();
+      if (!items.length) {
+        els.historyContainer.innerHTML = 'No publishes yet. Generate a page or edit the code, then click <span class="text-emerald-300 font-medium">Publish</span>.';
+        return;
+      }
+      els.historyContainer.innerHTML = items.map((item) => {
+        const dateStr = new Date(item.time).toLocaleString();
+        const safeUrl = encodeURI(item.liveUrl || '#');
+        const safeRepo = encodeURI(item.commitUrl || '#');
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-900/65 border border-slate-700/70 px-3.5 py-2.5">
+            <div class="min-w-0">
+              <p class="text-xs font-medium text-white truncate">${escapeHtml(item.repoPath)}</p>
+              <p class="text-[11px] text-slate-400">${escapeHtml(dateStr)} · ${escapeHtml(item.message || 'Published')}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 hover:bg-emerald-500/30">Open Live</a>
+              <a href="${safeRepo}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700">Commit</a>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function addHistoryItem(entry) {
+      const items = loadHistory();
+      items.unshift(entry);
+      safeSetStorage(HISTORY_KEY, JSON.stringify(items.slice(0, 10)));
+      renderHistory();
+    }
+
+    async function testGithubConnection() {
+      const token = els.githubTokenInput.value.trim();
+      const owner = els.ghOwnerInput.value.trim();
+      const repo = els.ghRepoInput.value.trim();
+      if (!token || !owner || !repo) {
+        els.testGithubStatus.textContent = 'Enter token, username, and repo first.';
+        els.testGithubStatus.className = 'text-[11px] text-amber-300 truncate';
+        return;
+      }
+      els.testGithubBtn.disabled = true;
+      els.testGithubStatus.textContent = 'Checking...';
+      els.testGithubStatus.className = 'text-[11px] text-slate-300 truncate';
+      try {
+        const res = await fetch(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`, {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Accept': 'application/vnd.github+json'
+          }
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.message || `GitHub returned ${res.status}`);
+        }
+        const canPush = data.permissions && (data.permissions.push || data.permissions.admin);
+        els.testGithubStatus.textContent = canPush ? `Connected (${data.default_branch})` : 'Read-only token permissions';
+        els.testGithubStatus.className = canPush ? 'text-[11px] text-emerald-300 truncate' : 'text-[11px] text-amber-300 truncate';
+        showToast(`Connected to ${data.full_name}`, 'success');
+      } catch (err) {
+        els.testGithubStatus.textContent = err.message;
+        els.testGithubStatus.className = 'text-[11px] text-rose-300 truncate';
+        showToast(`GitHub check failed: ${err.message}`, 'error');
+      } finally {
+        els.testGithubBtn.disabled = false;
+      }
+    }
+
+    async function generateWithGemini() {
+      const apiKey = els.geminiKeyInput.value.trim();
+      const model = els.geminiModelInput.value.trim() || 'gemini-2.5-flash';
+      const prompt = els.promptInput.value.trim();
+
+      if (!apiKey) {
+        els.settingsPanel.classList.remove('hidden');
+        showToast('Enter your Gemini API key first.', 'error');
+        els.geminiKeyInput.focus();
+        return false;
+      }
+      if (!prompt) {
+        showToast('Describe what you want to build first.', 'error');
+        els.promptInput.focus();
+        return false;
+      }
+
+      els.statusText.textContent = `Calling Gemini (${model}) to generate your single-file HTML app...`;
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+      const systemPrompt = 'You are an expert front-end web developer and game creator. Return ONLY a complete, self-contained HTML5 document (starting with <!DOCTYPE html> and ending with </html>) with all CSS and JavaScript inline. Make it responsive for both mobile and desktop, visually polished, and fully working with no placeholders or TODOs. Do not wrap the response in explanations—return only the raw HTML code.';
+
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents: [{ role: 'user', parts: [{ text: prompt }] }],
+            generationConfig: { temperature: 0.7 }
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error((data.error && data.error.message) || `Gemini returned HTTP ${res.status}`);
+        }
+        const candidateText = data.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '';
+        const cleaned = stripCodeFences(candidateText);
+        if (!cleaned || !cleaned.includes('<')) {
+          throw new Error('Gemini did not return valid HTML. Try refining your prompt.');
+        }
+        els.codeEditor.value = cleaned;
+        updateCodeStats();
+        renderPreview();
+        els.statusText.textContent = 'Code generated! Preview it or click Publish.';
+        showToast('Generated successfully!', 'success');
+        return true;
+      } catch (err) {
+        els.statusText.textContent = `Generation error: ${err.message}`;
+        showToast(`Gemini error: ${err.message}`, 'error');
+        return false;
+      }
+    }
+
+    async function publishToGithub() {
+      const token = els.githubTokenInput.value.trim();
+      const owner = els.ghOwnerInput.value.trim();
+      const repo = els.ghRepoInput.value.trim();
+      const branch = els.ghBranchInput.value.trim() || 'main';
+      const filePath = (els.ghPathInput.value.trim() || 'index.html').replace(/^\/+/, '');
+      const content = els.codeEditor.value;
+      const message = els.commitMsgInput.value.trim() || `Update ${filePath} via Gemini Publisher`;
+
+      if (!token || !owner || !repo) {
+        els.settingsPanel.classList.remove('hidden');
+        showToast('Fill in your GitHub token, username, and repo name first.', 'error');
+        return false;
+      }
+      if (!content.trim()) {
+        showToast('No HTML code to publish yet.', 'error');
+        return false;
+      }
+
+      const encodedPath = filePath.split('/').map(encodeURIComponent).join('/');
+      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodedPath}`;
+      const headers = {
+        'Authorization': `Bearer ${token}`,
+        'Accept': 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      };
+
+      els.statusText.textContent = `Publishing ${filePath} to ${owner}/${repo} (${branch})...`;
+      els.headerPublishBtn.disabled = true;
+
+      try {
+        // Check if file already exists to get its SHA
+        let sha = undefined;
+        const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, { headers });
+        if (getRes.ok) {
+          const existing = await getRes.json();
+          if (existing && existing.sha) sha = existing.sha;
+        } else if (getRes.status !== 404) {
+          const errData = await getRes.json().catch(() => ({}));
+          throw new Error(errData.message || `Failed reading repo (${getRes.status})`);
+        }
+
+        const payload = {
+          message,
+          content: utf8ToBase64(content),
+          branch
+        };
+        if (sha) payload.sha = sha;
+
+        const putRes = await fetch(apiUrl, {
+          method: 'PUT',
+          headers,
+          body: JSON.stringify(payload)
+        });
+        const putData = await putRes.json().catch(() => ({}));
+        if (!putRes.ok) {
+          throw new Error(putData.message || `Publish failed (${putRes.status})`);
+        }
+
+        const liveUrl = computePagesUrl();
+        const commitUrl = putData.commit?.html_url || putData.content?.html_url || `https://github.com/${owner}/${repo}`;
+
+        els.liveUrlLink.textContent = liveUrl;
+        els.liveUrlLink.href = liveUrl;
+        els.repoFileLink.href = commitUrl;
+        els.liveResultBanner.classList.remove('hidden');
+
+        addHistoryItem({
+          repoPath: `${owner}/${repo}/${filePath}`,
+          liveUrl,
+          commitUrl,
+          message,
+          time: Date.now()
+        });
+
+        els.statusText.textContent = `Published! Live URL: ${liveUrl}`;
+        showToast('Published to GitHub!', 'success');
+        return true;
+      } catch (err) {
+        els.statusText.textContent = `Publish error: ${err.message}`;
+        showToast(`Publish failed: ${err.message}`, 'error');
+        return false;
+      } finally {
+        els.headerPublishBtn.disabled = false;
+      }
+    }
+
+    function setBusy(btn, spinner, busy) {
+      btn.disabled = busy;
+      spinner.classList.toggle('hidden', !busy);
+    }
+
+    // Event bindings
+    [
+      els.geminiKeyInput, els.geminiModelInput, els.githubTokenInput,
+      els.ghOwnerInput, els.ghRepoInput, els.ghBranchInput, els.ghPathInput
+    ].forEach((input) => input.addEventListener('input', saveConfig));
+
+    els.rememberKeysCheckbox.addEventListener('change', saveConfig);
+
+    els.clearKeysBtn.addEventListener('click', () => {
+      els.geminiKeyInput.value = '';
+      els.githubTokenInput.value = '';
+      els.ghOwnerInput.value = '';
+      els.ghRepoInput.value = '';
+      safeRemoveStorage(STORAGE_KEY);
+      updateBadgesAndPreview();
+      els.testGithubStatus.textContent = '';
+      showToast('Saved keys cleared from this browser.', 'info');
+    });
+
+    document.querySelectorAll('[data-toggle-pw]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = $(btn.dataset.togglePw);
+        const hidden = target.type === 'password';
+        target.type = hidden ? 'text' : 'password';
+        btn.textContent = hidden ? 'Hide' : 'Show';
+      });
+    });
+
+    els.toggleSettingsBtn.addEventListener('click', () => {
+      els.settingsPanel.classList.toggle('hidden');
+    });
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.querySelectorAll('[data-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        els.promptInput.value = PRESETS[btn.dataset.preset] || '';
+        els.promptInput.focus();
+      });
+    });
+
+    els.testGithubBtn.addEventListener('click', testGithubConnection);
+
+    els.generateOnlyBtn.addEventListener('click', async () => {
+      setBusy(els.generateOnlyBtn, els.genSpinner, true);
+      const ok = await generateWithGemini();
+      setBusy(els.generateOnlyBtn, els.genSpinner, false);
+      if (ok) switchTab('preview');
+    });
+
+    els.generateAndPublishBtn.addEventListener('click', async () => {
+      setBusy(els.generateAndPublishBtn, els.genPubSpinner, true);
+      const ok = await generateWithGemini();
+      if (ok) {
+        await publishToGithub();
+      }
+      setBusy(els.generateAndPublishBtn, els.genPubSpinner, false);
+    });
+
+    els.headerPublishBtn.addEventListener('click', publishToGithub);
+
+    els.codeEditor.addEventListener('input', updateCodeStats);
+
+    els.uploadHtmlInput.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        els.codeEditor.value = String(reader.result || '');
+        updateCodeStats();
+        showToast(`Loaded ${file.name}`, 'success');
+      };
+      reader.readAsText(file);
+    });
+
+    els.copyCodeBtn.addEventListener('click', () => copyText(els.codeEditor.value, 'HTML copied!'));
+
+    els.downloadHtmlBtn.addEventListener('click', () => {
+      const blob = new Blob([els.codeEditor.value], { type: 'text/html;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      const name = (els.ghPathInput.value.trim().split('/').pop() || 'index.html');
+      a.download = name;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    els.refreshPreviewBtn.addEventListener('click', renderPreview);
+
+    els.copyLiveUrlBtn.addEventListener('click', () => {
+      const url = els.liveUrlLink.href;
+      if (url && url !== '#') copyText(url, 'Live URL copied!');
+    });
+
+    els.clearHistoryBtn.addEventListener('click', () => {
+      safeRemoveStorage(HISTORY_KEY);
+      renderHistory();
+      showToast('Publish history cleared.', 'info');
+    });
+
+    // Guide Modal
+    const closeGuide = () => els.guideModal.classList.add('hidden');
+    els.openGuideBtn.addEventListener('click', () => els.guideModal.classList.remove('hidden'));
+    els.closeGuideBtn.addEventListener('click', closeGuide);
+    els.guideDoneBtn.addEventListener('click', closeGuide);
+    els.guideModal.addEventListener('click', (e) => {
+      if (e.target === els.guideModal) closeGuide();
+    });
+
+    // Init
+    els.codeEditor.value = STARTER_HTML;
+    loadConfig();
+    updateCodeStats();
+    renderHistory();
+  </script>
+</body>
+</html>
